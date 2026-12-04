@@ -1,0 +1,17 @@
+{
+  "robot_host": "",
+  "listen_host": "127.0.0.1",
+  "listen_port": 8766,
+  "bridge_runtime_file": "transport_runtime.json",
+  "marker_dropoff_commissioned": false,
+  "navigation_transport_commissioned": false,
+  "red_hold_commissioned": false,
+  "red_home_pose": "factory_initial",
+  "lateral_adjustment": {
+    "enabled": false,
+    "trial_step_m": 0.05,
+    "max_trial_steps": 2,
+    "reason": "Reserved for field validation; no base velocity command is implemented."
+  },
+  "note": "Today packages green/blue taught transfers. Full three-color autonomous field operation is not commissioned."
+}

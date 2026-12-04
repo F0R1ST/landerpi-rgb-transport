@@ -1,0 +1,247 @@
+--- a/ros_robot_controller/ros_robot_controller_node.py
++++ b/ros_robot_controller/ros_robot_controller_node.py
+@@ -13,6 +13,8 @@
+ import yaml  # 已导入 PyYAML
+ from rclpy.node import Node
+ from std_srvs.srv import Trigger
++from interfaces.srv import SetString
++from .verified_teach_io import handle_request
+ from sensor_msgs.msg import Imu, Joy
+ from std_msgs.msg import UInt16, Bool
+ from ros_robot_controller.ros_robot_controller_sdk import Board, PacketReportKeyEvents
+@@ -51,6 +53,8 @@
+         self.create_subscription(ServosPosition, '~/bus_servo/set_position', self.set_bus_servo_position, 10)
+         self.create_subscription(SetPWMServoState, '~/pwm_servo/set_state', self.set_pwm_servo_state, 10)
+         self.create_service(GetBusServoState, '~/bus_servo/get_state', self.get_bus_servo_state)
++        self.teach_requests = {}
++        self.create_service(SetString, '~/teach/transaction', self.teach_transaction)
+         self.create_service(GetPWMServoState, '~/pwm_servo/get_state', self.get_pwm_servo_state)
+         self.create_subscription(RGBStates, '~/set_rgb', self.set_rgb_states, 10)
+ 
+@@ -266,7 +270,19 @@
+         if servo_id != []:    
+             self.board.bus_servo_stop(servo_id)
+ 
++    def teach_transaction(self, request, response):
++        return handle_request(self.board, request, response, self.teach_requests)
++
+     def get_bus_servo_state(self, request, response):
++        try:
++            return self._read_bus_servo_state(request, response)
++        except (AssertionError, ValueError, OverflowError) as exc:
++            self.get_logger().warning(f"Invalid servo readback: {exc}")
++            response.success = False
++            response.state = []
++            return response
++
++    def _read_bus_servo_state(self, request, response):
+         states = []
+         for i in request.cmd:
+             data = BusServoState()
+--- a/ros_robot_controller/ros_robot_controller_sdk.py
++++ b/ros_robot_controller/ros_robot_controller_sdk.py
+@@ -7,6 +7,7 @@
+ import struct
+ import serial
+ import threading
++from .servo_reply_guard import ServoReplyGuard, ServoReplyError
+ 
+ class PacketControllerState(enum.IntEnum):
+     # 通信协议的格式(the format of the communication protocol)
+@@ -114,6 +115,9 @@
+         # 队列用来存储数据(use queue to store data)
+         self.sys_queue = queue.Queue(maxsize=1)
+         self.bus_servo_queue = queue.Queue(maxsize=1)
++        self.bus_reply_guard = ServoReplyGuard(self.bus_servo_queue,
++            lambda cmd, servo_id: self.buf_write(PacketFunction.PACKET_FUNC_BUS_SERVO, [cmd, servo_id]),
++            lock=self.servo_read_lock)
+         self.pwm_servo_queue = queue.Queue(maxsize=1)
+         self.key_queue = queue.Queue(maxsize=1)
+         self.imu_queue = queue.Queue(maxsize=1)
+@@ -426,9 +430,9 @@
+ 
+     def bus_servo_enable_torque(self, servo_id, enable):
+         if enable:
++            data = struct.pack("<BB", 0x0C, servo_id)
++        else:
+             data = struct.pack("<BB", 0x0B, servo_id)
+-        else:
+-            data = struct.pack("<BB", 0x0C, servo_id)
+         self.buf_write(PacketFunction.PACKET_FUNC_BUS_SERVO, data)
+         time.sleep(0.02)
+ 
+@@ -475,12 +479,10 @@
+         self.buf_write(PacketFunction.PACKET_FUNC_BUS_SERVO, data)
+ 
+     def bus_servo_read_and_unpack(self, servo_id, cmd, unpack):
+-        with self.servo_read_lock:
+-            self.buf_write(PacketFunction.PACKET_FUNC_BUS_SERVO, [cmd, servo_id])
+-            data = self.bus_servo_queue.get(block=True)
+-            servo_id, cmd, success, *info = struct.unpack(unpack, data)
+-            if success == 0:
+-                return info
++        try:
++            return self.bus_reply_guard.request(servo_id, cmd, unpack)
++        except ServoReplyError:
++            return None
+ 
+     def bus_servo_read_id(self, servo_id=254):
+         return self.bus_servo_read_and_unpack(servo_id, 0x12, "<BBbB")
+--- /dev/null
++++ b/ros_robot_controller/servo_reply_guard.py
+@@ -0,0 +1,65 @@
++"""Candidate bus-servo reply matching; no hardware, ROS, or actuator imports.
++
++This module is NOT installed in the factory controller. A timeout is latched:
++the protocol has no transaction ID, so a late reply to a repeated identical
++request cannot be distinguished reliably from the next response.
++"""
++import queue
++import struct
++import threading
++import time
++
++
++class ServoReplyError(RuntimeError):
++    pass
++
++
++class ServoReplyGuard:
++    def __init__(self, replies, send, timeout=1.0, lock=None):
++        if timeout <= 0:
++            raise ValueError('timeout must be positive')
++        self.replies = replies
++        self.send = send
++        self.timeout = timeout
++        self.lock = lock if lock is not None else threading.Lock()
++        self.faulted = False
++
++    def request(self, servo_id, command, format_string):
++        broadcast_id_query = servo_id == 254 and command == 0x12
++        if not (0 <= servo_id < 254 or broadcast_id_query):
++            raise ValueError('unsupported servo address')
++        with self.lock:
++            if self.faulted:
++                raise ServoReplyError('latched after timeout; controlled recovery required')
++            # Discard queued old replies before sending a new request.
++            while True:
++                try:
++                    self.replies.get_nowait()
++                except queue.Empty:
++                    break
++            try:
++                self.send(command, servo_id)
++            except Exception:
++                self.faulted = True
++                raise
++            deadline = time.monotonic() + self.timeout
++            while True:
++                remaining = deadline - time.monotonic()
++                if remaining <= 0:
++                    self.faulted = True
++                    raise ServoReplyError('reply timeout; channel latched')
++                try:
++                    data = self.replies.get(timeout=remaining)
++                except queue.Empty:
++                    self.faulted = True
++                    raise ServoReplyError('reply timeout; channel latched')
++                if len(data) < 2 or (data[0] != servo_id and not broadcast_id_query) or data[1] != command:
++                    continue
++                try:
++                    response_id, response_cmd, status, *info = struct.unpack(format_string, data)
++                except struct.error as exc:
++                    self.faulted = True
++                    raise ServoReplyError('malformed matching reply; channel latched') from exc
++                if status != 0:
++                    raise ServoReplyError(f'servo {response_id} returned status {status}')
++                return info
+--- /dev/null
++++ b/ros_robot_controller/verified_teach_io.py
+@@ -0,0 +1,87 @@
++"""Controller-side teaching transactions with physical torque verification."""
++import json
++import time
++import uuid
++
++ARM = (1, 2, 3, 4)
++ALL = (*ARM, 5, 10)
++
++
++def snapshot(board):
++    result = {}
++    for servo_id in ALL:
++        position = board.bus_servo_read_position(servo_id)
++        torque = board.bus_servo_read_torque_state(servo_id)
++        if (position is None or len(position) != 1 or not 0 <= position[0] <= 1000
++                or torque is None or len(torque) != 1 or torque[0] not in (0, 1)):
++            raise RuntimeError(f'Incomplete position or torque feedback for servo {servo_id}')
++        result[servo_id] = {'position': position[0], 'torque': torque[0]}
++    return result
++
++
++def teaching_transaction(board, operation, response, expires_at=None):
++    report = {'operation': operation, 'started_at': time.time(), 'writes_attempted': []}
++    try:
++        before = snapshot(board)
++        report['before'] = before
++        if operation == 'status':
++            report['after'] = before
++            response.success = True
++        else:
++            if before[5]['torque'] != 1 or before[10]['torque'] != 1:
++                raise RuntimeError('Wrist and gripper must remain enabled')
++            if expires_at is not None and time.time() > expires_at:
++                raise RuntimeError('Teaching request expired during the initial readback')
++            if operation == 'release':
++                desired = 0
++                if any(before[i]['torque'] != 1 for i in ARM):
++                    raise RuntimeError('Release requires all arm joints to be holding')
++            elif operation == 'hold':
++                desired = 1
++                target = [(i, before[i]['position']) for i in ARM if before[i]['torque'] == 0]
++                if target:
++                    report['hold_target'] = target
++                    board.bus_servo_set_position(.3, target)
++            else:
++                raise ValueError('Unknown teaching operation')
++            for servo_id in ARM:
++                if before[servo_id]['torque'] != desired:
++                    report['writes_attempted'].append(servo_id)
++                    board.bus_servo_enable_torque(servo_id, desired)
++            time.sleep(.2)
++            after = snapshot(board)
++            report['after'] = after
++            if any(after[i]['torque'] != (desired if i in ARM else 1) for i in ALL):
++                raise RuntimeError('Torque readback did not match request')
++            if desired == 1 and any(abs(after[i]['position'] - before[i]['position']) > 12 for i in ARM):
++                raise RuntimeError('Position changed while restoring hold')
++            response.success = True
++    except Exception as exc:
++        response.success = False
++        report['error'] = str(exc)
++    report['finished_at'] = time.time()
++    response.message = json.dumps(report, sort_keys=True)
++    return response
++
++
++def handle_request(board, request, response, recent):
++    now = time.time()
++    for expired in [key for key, until in recent.items() if until < now]:
++        del recent[expired]
++    try:
++        payload = json.loads(request.data)
++        operation, request_id, until = (payload[key] for key in ('operation', 'request_id', 'expires_at'))
++        if operation not in ('status', 'release', 'hold') or uuid.UUID(request_id).hex != request_id:
++            raise ValueError('Invalid teaching operation or request ID')
++        if not now <= until <= now + 6 or request_id in recent:
++            raise ValueError('Expired or duplicate teaching request')
++    except (ValueError, TypeError, KeyError, AttributeError) as exc:
++        response.success = False
++        response.message = json.dumps({'error': str(exc), 'writes_attempted': []})
++        return response
++    recent[request_id] = until
++    result = teaching_transaction(board, operation, response, expires_at=until)
++    report = json.loads(result.message)
++    report['request_id'] = request_id
++    result.message = json.dumps(report, sort_keys=True)
++    return result

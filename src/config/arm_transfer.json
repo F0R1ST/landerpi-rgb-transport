@@ -1,0 +1,30 @@
+{
+  "host": "",
+  "username": "",
+  "taught_joint_pulses": [
+    613,
+    435,
+    107,
+    249,
+    501
+  ],
+  "taught_bias": [
+    0,
+    8,
+    7,
+    2,
+    0
+  ],
+  "front_bias": [
+    0,
+    13,
+    5,
+    8,
+    0
+  ],
+  "prompt": "green cube.",
+  "cube_edge_m": 0.03,
+  "front_extra_descent_m": 0.01,
+  "handeye": "config/handeye_position_candidate_20261030.json",
+  "note": "to-front uses the taught pickup. to-taught must acquire a new RGB-D detection; no fixed front pickup fallback."
+}

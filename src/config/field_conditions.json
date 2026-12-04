@@ -1,0 +1,5 @@
+{
+  "geometry_source": "Hiwonder Mecanum 212x174mm, user reports basket extends forward 80mm; provisional",
+  "extents_m": {"front": 0.186, "rear": 0.106, "left": 0.10, "right": 0.10},
+  "max_linear_m_s": 0.15
+}

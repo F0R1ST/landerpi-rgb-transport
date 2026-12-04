@@ -1,0 +1,187 @@
+{
+  "run_id": "run_9ec7c671f08e4ac9b4de3f20acc4eabf",
+  "date": "2026-11-17",
+  "execution_mode": "real_run",
+  "program_passed": true,
+  "initial_state": "IDLE",
+  "final_state": "COMPLETE",
+  "elapsed_s": 648.945535613,
+  "final_base_stopped": true,
+  "final_velocity_command": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "all_jobs_done": true,
+  "verified_image_checks": 5,
+  "operations": [
+    {
+      "operation": "pickup",
+      "color": "green",
+      "job_state": "DONE",
+      "job_reason": "verified_run_transfer",
+      "next_state": "TO_PICKUP",
+      "next_state_elapsed_s": 96.34472,
+      "image_verified": true,
+      "metric_placement_accuracy_verified": false,
+      "verification_source": "captures/transfer_20261117_155458_9af219_after/transfer_verification.json"
+    },
+    {
+      "operation": "pickup",
+      "color": "blue",
+      "job_state": "DONE",
+      "job_reason": "verified_run_transfer",
+      "next_state": "TO_PICKUP",
+      "next_state_elapsed_s": 190.89308,
+      "image_verified": true,
+      "metric_placement_accuracy_verified": false,
+      "verification_source": "captures/transfer_20261117_155635_798e12_after/transfer_verification.json"
+    },
+    {
+      "operation": "pickup",
+      "color": "red",
+      "job_state": "DONE",
+      "job_reason": "completed_motion_image_inconclusive",
+      "next_state": "TO_DROPOFF",
+      "next_state_elapsed_s": 275.34857,
+      "image_verified": false,
+      "metric_placement_accuracy_verified": false,
+      "verification_source": "captures/red_pickup_20261117_155803_3e80d5_after/red_verification.json"
+    },
+    {
+      "operation": "dropoff",
+      "color": "red",
+      "job_state": "DONE",
+      "job_reason": "verified_red_cargo",
+      "next_state": "TO_DROPOFF",
+      "next_state_elapsed_s": 399.30396,
+      "image_verified": true,
+      "metric_placement_accuracy_verified": false,
+      "verification_source": "captures/red_dropoff_20261117_160005_2c82df_after/red_verification.json"
+    },
+    {
+      "operation": "dropoff",
+      "color": "blue",
+      "job_state": "DONE",
+      "job_reason": "verified_run_transfer",
+      "next_state": "TO_DROPOFF",
+      "next_state_elapsed_s": 448.70198,
+      "image_verified": true,
+      "metric_placement_accuracy_verified": false,
+      "verification_source": "captures/transfer_20261117_160132_0a43d8_after/transfer_verification.json"
+    },
+    {
+      "operation": "dropoff",
+      "color": "green",
+      "job_state": "DONE",
+      "job_reason": "verified_run_transfer",
+      "next_state": "COMPLETE",
+      "next_state_elapsed_s": 648.94554,
+      "image_verified": true,
+      "metric_placement_accuracy_verified": false,
+      "verification_source": "captures/transfer_20261117_160450_1e7926_after/transfer_verification.json"
+    }
+  ],
+  "stage_transitions": [
+    {
+      "state": "IDLE",
+      "elapsed_s": 0.0,
+      "route_progress_m": null
+    },
+    {
+      "state": "TO_PICKUP",
+      "elapsed_s": 0.20078908000004958,
+      "route_progress_m": 0.009006961983332127
+    },
+    {
+      "state": "STOPPING_PICKUP",
+      "elapsed_s": 11.71197095499997,
+      "route_progress_m": 0.5696984377300449
+    },
+    {
+      "state": "WAIT_PICKUP",
+      "elapsed_s": 12.853297777999842,
+      "route_progress_m": 0.5696918239147694
+    },
+    {
+      "state": "TO_PICKUP",
+      "elapsed_s": 96.34472337399984,
+      "route_progress_m": 0.5696919737249633
+    },
+    {
+      "state": "STOPPING_PICKUP",
+      "elapsed_s": 109.54817745199989,
+      "route_progress_m": 0.5809711183350952
+    },
+    {
+      "state": "WAIT_PICKUP",
+      "elapsed_s": 110.19850527299991,
+      "route_progress_m": 0.5809714718653362
+    },
+    {
+      "state": "TO_PICKUP",
+      "elapsed_s": 190.89308407999988,
+      "route_progress_m": 0.5810781465697612
+    },
+    {
+      "state": "STOPPING_PICKUP",
+      "elapsed_s": 196.650982418,
+      "route_progress_m": 0.5825341203038412
+    },
+    {
+      "state": "WAIT_PICKUP",
+      "elapsed_s": 197.84776516700003,
+      "route_progress_m": 0.5825342000846313
+    },
+    {
+      "state": "TO_DROPOFF",
+      "elapsed_s": 275.34857044399996,
+      "route_progress_m": 0.582534138071959
+    },
+    {
+      "state": "STOPPING_DROPOFF",
+      "elapsed_s": 318.35456462699995,
+      "route_progress_m": 2.989620281845524
+    },
+    {
+      "state": "WAIT_DROPOFF",
+      "elapsed_s": 319.54556644700006,
+      "route_progress_m": 2.989627680348607
+    },
+    {
+      "state": "TO_DROPOFF",
+      "elapsed_s": 399.30396289500004,
+      "route_progress_m": 2.9894497390016954
+    },
+    {
+      "state": "STOPPING_DROPOFF",
+      "elapsed_s": 405.315228297,
+      "route_progress_m": 3.0217520882236504
+    },
+    {
+      "state": "WAIT_DROPOFF",
+      "elapsed_s": 406.54411490100006,
+      "route_progress_m": 3.021755657244009
+    },
+    {
+      "state": "TO_DROPOFF",
+      "elapsed_s": 448.70197571099993,
+      "route_progress_m": 3.0217548175791724
+    },
+    {
+      "state": "STOPPING_DROPOFF",
+      "elapsed_s": 604.0081572510001,
+      "route_progress_m": 3.1240790444122934
+    },
+    {
+      "state": "WAIT_DROPOFF",
+      "elapsed_s": 605.293710939,
+      "route_progress_m": 3.1240753880772747
+    },
+    {
+      "state": "COMPLETE",
+      "elapsed_s": 648.945535613,
+      "route_progress_m": 3.1240688833163017
+    }
+  ]
+}

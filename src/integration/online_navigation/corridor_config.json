@@ -1,0 +1,16 @@
+{
+  "geometry_confirmed": false,
+  "length": 8.0,
+  "half_width": 0.8,
+  "back_margin": 0.7,
+  "robot_radius": 0.22,
+  "clearance_margin": 0.06,
+  "heading_offset_degrees": 0.0,
+  "goal_step": 0.8,
+  "max_linear": 0.08,
+  "max_angular": 0.3,
+  "pickup_distance": 0.45,
+  "dropoff_distance": 0.55,
+  "target_lateral_window": 0.2,
+  "confirmation_frames": 3
+}

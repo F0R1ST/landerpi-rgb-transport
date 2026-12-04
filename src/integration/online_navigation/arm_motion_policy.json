@@ -1,0 +1,12 @@
+{
+  "pitch_candidates": [45, 50, 55, 60, 65, 70, 75],
+  "planning_limits": [[375, 625], [125, 875], [0, 1000], [42, 958], [438, 562]],
+  "execution_limits": [[400, 600], [200, 800], [80, 800], [50, 500], [480, 520]],
+  "preview_wrist_pulses": [500, 438, 562],
+  "camera_reference_wrist_pulses": [500],
+  "carry_position": [0.16, 0.0, 0.13],
+  "carry_pitch": 65,
+  "carry_duration": 1.2,
+  "pickup_function": "pick_without_back",
+  "max_planning_seconds": 2.5
+}

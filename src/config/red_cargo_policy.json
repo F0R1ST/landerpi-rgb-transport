@@ -1,0 +1,13 @@
+{
+  "factory_initial_pulses": [500, 730, 130, 100, 500],
+  "factory_initial_source": "/home/ubuntu/software/arm_pc/ActionGroups/init.d6a",
+  "factory_initial_gripper_omitted": 150,
+  "carry_pose": "factory_initial_pulses",
+  "carry_source": "Factory arm joints 1-5 only; preserve the existing servo10 grip",
+  "front_release_sdk_m": [0.2052081, 0.0106332, 0.04],
+  "observe_pulses": [500, 512, 191, 133, 500],
+  "physically_commissioned": false,
+  "maximum_hold_seconds": 120.0,
+  "maximum_temperature_c": 45.0,
+  "note": "Actual factory arm joints were read from init.d6a. Never run the original action group while holding red: it opens servo10 to150. Loaded path and mounting clearance require field verification."
+}

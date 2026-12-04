@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-30",
+  "type": "position_calibration_candidate",
+  "transform_convention": "SDK end reference frame <- RGB optical frame (x right, y down, z forward)",
+  "end_from_rgb_optical": [
+    [
+      0.0024475232739074038,
+      -0.07976308015696681,
+      0.9968108449819841,
+      -0.08081239656237905
+    ],
+    [
+      -0.9989940010405547,
+      -0.044829669062914745,
+      -0.0011343089057738731,
+      6.117296455079082e-05
+    ],
+    [
+      0.044777176271040886,
+      -0.9958052780617217,
+      -0.07979256023971976,
+      0.058410593230734206
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "sdk_base_from_tag3": [
+    [
+      0.9956959082337128,
+      0.06052148720815106,
+      0.07019122390125007,
+      0.2763583498291315
+    ],
+    [
+      -0.05998293482172103,
+      0.9981517150890217,
+      -0.009757109972617854,
+      -0.027781438911477076
+    ],
+    [
+      -0.07065200532762661,
+      0.005504838867596492,
+      0.9974858349331217,
+      0.004391839821637289
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "support_plane_sdk_candidate": [
+    0.07019122390125007,
+    -0.009757109972617854,
+    0.9974858349331217,
+    -0.02404979537587181
+  ],
+  "tag_family": "tag36h11",
+  "tag_id": 3,
+  "tag_size_m": 0.035,
+  "joint5_reference_pulse": 500,
+  "position_consistency_passed": true,
+  "orientation_consistency_passed": false,
+  "calibration_verified": false,
+  "grasp_ready": false,
+  "absolute_grasp_accuracy_measured": false,
+  "max_training_position_consistency_mm": 4.7184450208101225,
+  "max_held_out_position_consistency_mm": 3.897200221633144,
+  "max_held_out_rotation_consistency_deg": 2.8229176581190556,
+  "max_training_rotation_consistency_deg": 3.5288294407518754,
+  "post_retraction_independent_check": {
+    "position_mm": 2.8097297600449083,
+    "rotation_deg": 0.46259557674674967
+  },
+  "validation_scope": "9 fitted images, 4 held-out images, plus one final observation after retraction; internal consistency, not absolute TCP accuracy",
+  "acquisition_requirements": [
+    "Base fixed during calibration, tag3 stationary",
+    "Physical joint positions: three-read median before and after image",
+    "Frame between physical reads; median position drift <= 2 pulses",
+    "Yaw and camera pitch approached from below",
+    "Same camera attachment and unchanged joint5 reference"
+  ],
+  "original_calibration_files_overwritten": false,
+  "hardware_servo_offsets_modified": false,
+  "user_physical_checks": {
+    "hover_above_tag2": "Approximately aligned by user visual check",
+    "measured_tip_height_m": 0.1,
+    "comparison_fk_height_m": 0.10390593931251582,
+    "precision": "Approximate manual reference before final fixed-base dataset; not an absolute accuracy certificate"
+  },
+  "limitations": [
+    "Full orientation consistency has not passed the 2-degree check",
+    "Support-plane and TCP parameters require block hover/contact validation before grasping",
+    "Do not substitute ROS end_effector or base_link transforms for the SDK frames",
+    "Object surface observation is not cube center or grasp target"
+  ],
+  "source_result": "config\\handeye_bracketed_reprojection_20261030.json",
+  "source_sha256": "496206bd8074b99785054aa991333769d37d0d45b807d399a3259a0e1c9abecc",
+  "manifest": {
+    "tag_id": 3,
+    "tag_size_m": 0.035,
+    "base_physically_fixed_by_user": true,
+    "joint5_reference_pulse": 500,
+    "training": [
+      "bracketed_20261030_calib_left",
+      "bracketed_20261030_calib_high",
+      "bracketed_20261030_calib_raise_right",
+      "bracketed_20261030_calib_right",
+      "bracketed_20261030_calib_raise_left",
+      "bracketed_20261030_calib_high_right",
+      "bracketed_20261030_calib_raise",
+      "stable_fullrange_20261030_left",
+      "stable_fullrange_20261030_right"
+    ],
+    "held_out": [
+      "bracketed_20261030_calib_high_left",
+      "bracketed_20261030_grid_validation",
+      "bracketed_20261030_home",
+      "stable_fullrange_20261030_center"
+    ],
+    "scope": "Fixed-base folded and high-extended arm observations, yaw approached from below",
+    "require_joint_bracket": true,
+    "joint_bracket_estimator": "3-read median before and after exposure"
+  }
+}

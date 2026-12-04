@@ -1,0 +1,8 @@
+{
+  "navigation_config": "field_40cm.json",
+  "arrival_source": "external",
+  "work_mode": "pause_placeholder",
+  "pickup_pause_seconds": 3.0,
+  "dropoff_pause_seconds": 3.0,
+  "run_timeout_seconds": 240.0
+}

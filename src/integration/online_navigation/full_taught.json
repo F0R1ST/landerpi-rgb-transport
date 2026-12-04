@@ -1,0 +1,12 @@
+{
+  "navigation_config": "navigation_straight.json",
+  "arm_backend": "taught_rgbd_v1",
+  "mission_mode": "three_color",
+  "field_commissioned": false,
+  "arrival_source": "external",
+  "work_mode": "external",
+  "pickup_pause_seconds": 3,
+  "dropoff_pause_seconds": 3,
+  "run_timeout_seconds": 0,
+  "vision_backend": "rgbd_color_v1"
+}

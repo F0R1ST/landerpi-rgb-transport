@@ -1,0 +1,9 @@
+* text=auto
+*.py text eol=lf
+*.sh text eol=lf
+*.cmd text eol=crlf
+*.png binary
+*.jpg binary
+docs/*.csv -text
+docs/occupancy-grid.json -text
+src/ros_driver/*.patch -text

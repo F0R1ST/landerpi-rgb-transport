@@ -1,0 +1,15 @@
+<!-- Same native collision checks and controller as the normal visual approach;
+     try the already configured tighter planner if the normal one cannot plan. -->
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <PipelineSequence name="VisualApproach">
+      <RateController hz="1.0">
+        <Fallback>
+          <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+          <ComputePathToPose goal="{goal}" path="{path}" planner_id="TightTurn"/>
+        </Fallback>
+      </RateController>
+      <FollowPath path="{path}" controller_id="FollowPath" goal_checker_id="general_goal_checker"/>
+    </PipelineSequence>
+  </BehaviorTree>
+</root>

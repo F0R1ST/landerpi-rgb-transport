@@ -1,0 +1,46 @@
+<!-- Primary first-acceptance matches the working baseline. Compare a tight
+     alternative for long/backtracking paths; alternatives require body check.
+     Retention, DWB, Collision Monitor and the velocity guard stay in place. -->
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <PipelineSequence name="MonitoredManeuverCruise">
+      <RateController hz="1.0">
+        <Fallback>
+          <ReactiveSequence>
+            <Inverter><GlobalUpdatedGoal/></Inverter>
+            <IsPathValid path="{path}"/>
+          </ReactiveSequence>
+          <Sequence>
+            <ComputePathToPose goal="{goal}" path="{primary_path}" planner_id="GridBased"/>
+            <Fallback>
+              <Sequence>
+                <IsPathValid path="{primary_path}"/>
+                <Fallback>
+                  <Sequence>
+                    <CorridorPathNeedsComparison path="{primary_path}" start="{comparison_start}"/>
+                    <ComputePathToPose goal="{goal}" start="{comparison_start}" path="{alternative_path}" planner_id="TightTurn"/>
+                    <IsPathValid path="{alternative_path}"/>
+                    <CorridorSelectPath primary="{primary_path}" alternative="{alternative_path}" path="{path}"/>
+                  </Sequence>
+                  <CorridorSelectPath primary="{primary_path}" path="{path}"/>
+                </Fallback>
+              </Sequence>
+              <Sequence>
+                <CorridorPathStart path="{primary_path}" start="{comparison_start}"/>
+                <ComputePathToPose goal="{goal}" start="{comparison_start}" path="{alternative_path}" planner_id="TightTurn"/>
+                <IsPathValid path="{alternative_path}"/>
+                <CorridorSelectPath primary="{primary_path}" alternative="{alternative_path}" prefer_validated_alternative="true" path="{path}"/>
+              </Sequence>
+              <CorridorSelectPath primary="{primary_path}" path="{path}"/>
+            </Fallback>
+          </Sequence>
+          <Sequence>
+            <ComputePathToPose goal="{goal}" path="{path}" planner_id="TightTurn"/>
+            <IsPathValid path="{path}"/>
+          </Sequence>
+        </Fallback>
+      </RateController>
+      <FollowPath path="{path}" controller_id="CruisePath" goal_checker_id="cruise_goal_checker"/>
+    </PipelineSequence>
+  </BehaviorTree>
+</root>

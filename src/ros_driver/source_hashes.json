@@ -1,0 +1,18 @@
+{
+  "ros_robot_controller_node.py": {
+    "baseline_sha256": "aed1f7f1e287c10878de2d7aca71a0862df732ca532d7460efe83c03bc78cc38",
+    "vehicle_sha256": "eb79493b7c5de0c2b82263f3a85caece85cd08732af1e8873e4ddc726427c0f2"
+  },
+  "ros_robot_controller_sdk.py": {
+    "baseline_sha256": "f7c1584b5b1f393041bd86c16c68310d38969c15bf8dfd1f92df10373a6cc504",
+    "vehicle_sha256": "8122ab83e56f0804867ad6d3a4ae5ed75db6489a03017161f4990f5c3a32de80"
+  },
+  "servo_reply_guard.py": {
+    "baseline_sha256": null,
+    "vehicle_sha256": "ac3494ed25e14f6597026879f9ef352e5932ff5b7e29d68d610ce0b75a192340"
+  },
+  "verified_teach_io.py": {
+    "baseline_sha256": null,
+    "vehicle_sha256": "9adeecca558e280453d7b657151ff4976b6e4de0eb46e8b452b0c30c18035b52"
+  }
+}

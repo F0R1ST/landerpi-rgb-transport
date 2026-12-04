@@ -1,0 +1,58 @@
+{
+  "default": "1",
+  "points": {
+    "1": {
+      "joint_pulses": [
+        613,
+        435,
+        107,
+        249,
+        501
+      ],
+      "bias": [
+        0,
+        8,
+        7,
+        2,
+        0
+      ],
+      "source": "physical_bus_servo_feedback",
+      "source_record": "robot teach_sessions/20261113_105300_552512/pickup.json",
+      "replay_verified": true,
+      "color": "green",
+      "prompt": "green cube.",
+      "observe_joint_pulses": [500, 512, 191, 133, 500]
+    },
+    "2": {
+      "joint_pulses": [
+        413,
+        431,
+        116,
+        251,
+        501
+      ],
+      "sdk_joint_angles_deg": [
+        -20.88,
+        -73.44,
+        92.16,
+        -30.24,
+        0.24
+      ],
+      "bias": [
+        0,
+        8,
+        7,
+        2,
+        0
+      ],
+      "bias_source": "Validated with the same joint compensation during two point 2 round trips on 2026-11-13.",
+      "source": "physical_bus_servo_feedback",
+      "source_record": "teach_sessions/point2_20261113_1fe2853d/point2.json",
+      "holding_verified": true,
+      "replay_verified": true,
+      "color": "blue",
+      "prompt": "blue cube.",
+      "observe_joint_pulses": [500, 512, 191, 133, 500]
+    }
+  }
+}

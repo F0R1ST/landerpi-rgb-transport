@@ -1,0 +1,6 @@
+{
+  "factory_path": "/home/ubuntu/ros2_ws/src/example/example/rgbd_function/utils/pick_and_place.py",
+  "journal": "validation/arm_jobs/requests.json",
+  "motion_policy": "arm_motion_policy.expanded_commissioning.json",
+  "work_timeout_seconds": 75.0
+}
