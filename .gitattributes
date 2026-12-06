@@ -4,6 +4,7 @@
 *.cmd text eol=crlf
 *.png binary
 *.jpg binary
+*.mp4 binary
 docs/*.csv -text
 docs/occupancy-grid.json -text
 src/ros_driver/*.patch -text

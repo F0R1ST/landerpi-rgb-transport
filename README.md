@@ -1,24 +1,38 @@
-# LanderPi · 三色物块自主搬运
+# LanderPi 三色物块自主搬运
 
-任务是在无地面引导线的场地里收齐红、绿、蓝三色物块，一次运过箱体障碍，再投向同色地面标靶。LanderPi 的前筐只有两个储位，因此蓝、绿两块先入筐，红块最后抓取并由夹爪夹持。这个装载顺序也决定了到站后先放红块，腾出夹爪再从筐内取物。
+基于 ROS 2 的移动抓取项目。LanderPi 在无地面引导线的场地内识别红、绿、蓝三色物块，一次装载后绕过障碍，再将物块分别送往同色圆靶。车前储物筐只有两个位置，蓝、绿两块先入筐，红块由夹爪夹持。到达投放区后先释放红块，夹爪便可从筐内取出其余两块。
 
-## 一次搬运怎样完成
+## 实车演示
 
-| 阶段 | 小车如何判断和执行 | 对应代码 |
+| 机械臂与前置储物筐 | 取料区与障碍物布局 |
+| --- | --- |
+| ![夹爪夹住蓝块，绿块位于前筐，红块仍在取料区](media/pickup.jpg) | ![小车位于三色物块旁，纸箱位于取料区一侧](media/test-arena.jpg) |
+
+- [蓝块抓取与入筐 · 41 秒](media/blue-block-pickup.mp4)　绿块已在前筐中。近景可看到夹爪接近蓝块、抬升，再将蓝块送入另一侧筐位。
+- [载物绕障与接近红靶 · 38 秒](media/loaded-navigation.mp4)　从场地上方可看到小车离开取料区，载着三块物料绕过纸箱，向红色圆靶靠近。
+
+## 系统流程
+
+| 阶段 | 实现 | 代码入口 |
 | --- | --- | --- |
-| 找块并装载 | 车端用 HSV、轮廓和 RGB-D 深度寻找色块，对准车前作业点并停车。电脑端以 Grounding DINO 辅助抓取识别和图像复核。任务程序根据前筐库存选择下一块。 | [车端视觉](src/robot/mission_vision.py) · [库存与颜色决策](src/integration/online_navigation/corridor/transport_batch.py) |
-| 载物绕障 | SLAM Toolbox 根据激光扫描更新占据栅格。直线路径受阻时，规划器把前筐计入矩形车身外廓，以八邻域 A* 搜索通路。麦克纳姆轮底盘保持朝向，沿路径横移和前进。 | [路径规划](src/integration/online_navigation/corridor/straight_route.py) · [底盘跟随](src/integration/online_navigation/corridor/straight_navigation.py) |
-| 寻靶并投放 | 车端筛选同色地面圆靶，将靶心到车前作业点的水平偏差换算成底盘位移。停车后，抓放服务执行释放或从筐内取物，状态机根据回执更新库存，直至三项投放结束。 | [视觉对位](src/integration/online_navigation/corridor/sdk_alignment.py) · [抓放服务](src/transport_service.py) |
+| 找块与装载 | 车端结合 HSV、轮廓与 RGB-D 深度估计色块位置，引导底盘对准车前作业点。电脑端以 Grounding DINO 辅助抓取识别和图像复核，任务程序按筐内库存选择下一块。 | [车端视觉](src/robot/mission_vision.py) · [库存与调度](src/integration/online_navigation/corridor/transport_batch.py) |
+| 载物导航 | SLAM Toolbox 从激光扫描构建占据栅格。直行受阻时，八邻域 A* 按包含前筐的矩形车身外廓检查通路，麦克纳姆轮底盘保持朝向完成横移与前进。 | [栅格路径规划](src/integration/online_navigation/corridor/straight_route.py) · [底盘跟随](src/integration/online_navigation/corridor/straight_navigation.py) |
+| 对靶与投放 | 车端识别同色圆靶，根据靶心与车前作业点的偏差调整底盘。停车后执行抓放，任务状态机收到作业回执后更新库存。 | [视觉对位](src/integration/online_navigation/corridor/sdk_alignment.py) · [抓放服务](src/transport_service.py) |
 
-## 一轮实车测试
+## 实测结果
 
-2026 年 11 月 17 日这轮测试先收绿、蓝、红三块，再按红、蓝、绿的顺序投放。从三块装载完成到红靶前停车约 **43 秒**，小车沿通道主方向净推进 **2.41 米**。绿块投放作业结束后，状态机进入 `COMPLETE`，最后一条底盘速度指令为零。从 `IDLE` 到任务结束共 **648.95 秒**。
+一轮有完整日志的任务按绿、蓝、红的顺序装载，再按红、蓝、绿的顺序投放。从 `IDLE` 到 `COMPLETE` 用时 **648.95 秒**。六项抓放作业均返回 `DONE`，其中五项通过程序图像复核。红块抓取有动作完成回执，但图像判定不确定。该轮未测量物块落点到靶心的距离。[车载相机六阶段画面与逐项记录](results/README.md)
 
-![同一轮实车测试的六个抓放阶段](results/mission-frames.png)
+从装载完成到红靶前停车的 **43 秒**内，小车沿通道方向净推进 **2.41 米**。导航记录附有该段的地图、视觉对位曲线，以及另外两轮运输停滞的路线回执和超时分析。[导航实测与停滞排查](docs/navigation.md)
 
-六项抓放作业均有完成回执，其中五项通过程序图像复核。红块抓取时控制器记录了动作完成，画面判定不确定。本轮未测量物块落点到靶心的距离。[六项作业与图像复核](results/README.md) · [全程里程计记录](results/odometry-trace.csv)
+## 快速开始
 
-## 复核与运行
+在仓库根目录执行下列命令，可在无实车环境中运行栅格绕行测试。
 
-- **查看导航表现。** 从红靶前停车时刻回看地图和视觉对位偏差，再对照两次较早的运输停滞记录，可查到小车最后收到哪条路线回执，以及停止推进后经历了多久才超时。[地图、曲线与事件表](docs/navigation.md)
-- **运行工程。** 代码整理自 2026 年 11 月 24 日保存的电脑端工程和车端快照。运行说明给出离线测试入口、第三方模型版本及实车驱动依赖。[工程代码与运行说明](src/README.md)
+```bash
+python -m pip install numpy scipy PyYAML
+cd src/integration/online_navigation
+python -B -m unittest discover -s tests -p "test_translation_route.py"
+```
+
+完整测试命令、电脑端与车端入口、检测模型和 ROS 2 驱动依赖见[源码与运行说明](src/README.md)。

@@ -1,6 +1,6 @@
 # LanderPi 三色搬运源码
 
-本目录按 2026 年 11 月 24 日归档的项目结构整理。11 月 17 日的一轮整车测试完成三次抓取与三次投放。电脑端运行任务入口和抓放服务，车端运行 ROS 2 建图、导航、视觉与机械臂执行节点。复核时可以先运行导航单元测试，再跟随下表阅读任务与硬件的接口。
+电脑端调度三色搬运任务并提供抓放服务，车端运行 ROS 2 建图、导航、视觉与机械臂执行节点。一次完整任务的抓放状态、车载相机画面和里程计记录见[实车结果](../results/README.md)。
 
 | 入口或模块 | 功能 |
 | --- | --- |
@@ -30,7 +30,7 @@ python -B -m unittest tests.test_geometry tests.test_robot_clock tests.test_carg
 python -B -m unittest tests.test_three_color_end_to_end
 ```
 
-2026 年 12 月 4 日复核时，导航目录的 188 项测试全部通过。在 Windows 上运行完整电脑端测试 `python -B -m unittest discover -s tests`，65 项中通过 64 项，包括两种蓝绿装载顺序的本机 HTTP 抓放交接。余下的 `test_real_concurrent_readers_and_writer_have_no_io_or_json_errors` 在多个读者与写者并发替换心跳文件时遇到 `PermissionError`。该用例位于 `tests/test_heartbeat_stream.py`，可单独复测。
+项目归档版本的导航测试通过 188/188 项。在 Windows 上运行完整电脑端测试 `python -B -m unittest discover -s tests`，65 项中通过 64 项，覆盖两种蓝绿装载顺序的本机 HTTP 抓放交接。`tests/test_heartbeat_stream.py` 中的 `test_real_concurrent_readers_and_writer_have_no_io_or_json_errors` 在并发读写心跳文件时出现 `PermissionError`，可单独复测。
 
 ## 实车运行环境
 
@@ -44,7 +44,7 @@ hf download IDEA-Research/grounding-dino-tiny --revision a2bb814dd30d776dcf7e305
 
 车端使用装有 ROS 2 Humble 的 MentorPi 容器。需要厂家底盘、激光雷达、RGB-D 相机和机械臂驱动，以及 slam_toolbox、碰撞监测、厂家消息与运动学包。启动文件从厂家工作空间读取 SLAM 及导航参数，机械臂间隙检查读取 LanderPi 的 URDF/Xacro 与网格，红块动作还用到厂家的 `init.d6a`。驱动须提供 `/ros_robot_controller/teach/transaction` 服务。在兼容的厂家驱动包中核对 `ros_driver/source_hashes.json` 与补丁，可检查实车使用过的四个控制器文件。SHA-256 对应归档文件的原始字节，补丁按 LF 文本比较。
 
-按原车布局，容器共享的视觉工程目录包含本目录的顶层 Python 文件、`robot/` 和 `config/`。把 `integration/online_navigation/` 放入容器共享区中 `corridor_navigation_20261102/online_navigation/`。源码中的厂家容器挂载关系、坐标系、相机标定、几何参数及示教点都对应当时那台车。换平台时需核对驱动接口、挂载和服务、标定及示教点。几何参考和抓放配置中的历史状态字段按归档原样保留。
+按原车布局，容器共享的视觉工程目录包含本目录的顶层 Python 文件、`robot/` 和 `config/`。将 `integration/online_navigation/` 放到任务入口中 `NAV_ROOT` 指定的车端目录。更换平台时，须核对厂家驱动、容器挂载和服务名，并重新检查相机与机械臂的坐标变换、几何参数及示教点。[车端路径配置](real_mission.py)
 
 远程地址和账号默认留空，通过 `LANDERPI_HOST` 与 `LANDERPI_USER` 或 `config/arm_transfer.json` 设置。密码可交互输入。客户端按标准 SSH 已知主机记录校验主机身份，也可用 `LANDERPI_KNOWN_HOSTS` 指定已核对的文件。容器名和容器内运行用户可用 `LANDERPI_CONTAINER`、`LANDERPI_CONTAINER_USER` 设置。查看 `python real_mission.py --help` 可列出命令。实车流程使用 `full_taught.json` 和 `navigation_straight.json`；`--prepare` 会连接已配置的小车检查环境，`--start` 会发起真实运动。
 

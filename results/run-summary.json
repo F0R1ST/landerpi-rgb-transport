@@ -1,6 +1,6 @@
 {
   "run_id": "run_9ec7c671f08e4ac9b4de3f20acc4eabf",
-  "date": "2026-11-17",
+  "scenario": "full_transport",
   "execution_mode": "real_run",
   "program_passed": true,
   "initial_state": "IDLE",
@@ -24,7 +24,8 @@
       "next_state_elapsed_s": 96.34472,
       "image_verified": true,
       "metric_placement_accuracy_verified": false,
-      "verification_source": "captures/transfer_20261117_155458_9af219_after/transfer_verification.json"
+      "verification_source": "transfer_verification.json",
+      "verification_sha256": "f93e0869f1a6d9a53c12c7f4ad5b3053c9ac061e11eb7aa77202618f706e0e00"
     },
     {
       "operation": "pickup",
@@ -35,7 +36,8 @@
       "next_state_elapsed_s": 190.89308,
       "image_verified": true,
       "metric_placement_accuracy_verified": false,
-      "verification_source": "captures/transfer_20261117_155635_798e12_after/transfer_verification.json"
+      "verification_source": "transfer_verification.json",
+      "verification_sha256": "ce8b8caac5ec67f1f12d32edb9a59f65d643f80395e7e2752d28f97b1e17eb34"
     },
     {
       "operation": "pickup",
@@ -46,7 +48,8 @@
       "next_state_elapsed_s": 275.34857,
       "image_verified": false,
       "metric_placement_accuracy_verified": false,
-      "verification_source": "captures/red_pickup_20261117_155803_3e80d5_after/red_verification.json"
+      "verification_source": "red_verification.json",
+      "verification_sha256": "8916e50eb3dfed180e93216da543cec76561476b3133379a6f628c38733124ba"
     },
     {
       "operation": "dropoff",
@@ -57,7 +60,8 @@
       "next_state_elapsed_s": 399.30396,
       "image_verified": true,
       "metric_placement_accuracy_verified": false,
-      "verification_source": "captures/red_dropoff_20261117_160005_2c82df_after/red_verification.json"
+      "verification_source": "red_verification.json",
+      "verification_sha256": "74dae6654e582fc4889e55825b81ae55d36e52295c525d96ddcab1f24aad03db"
     },
     {
       "operation": "dropoff",
@@ -68,7 +72,8 @@
       "next_state_elapsed_s": 448.70198,
       "image_verified": true,
       "metric_placement_accuracy_verified": false,
-      "verification_source": "captures/transfer_20261117_160132_0a43d8_after/transfer_verification.json"
+      "verification_source": "transfer_verification.json",
+      "verification_sha256": "b406f66abf1cafbf419d832b69e34c62d0e1cd8bb63b13bd3d09cb5da66c2349"
     },
     {
       "operation": "dropoff",
@@ -79,7 +84,8 @@
       "next_state_elapsed_s": 648.94554,
       "image_verified": true,
       "metric_placement_accuracy_verified": false,
-      "verification_source": "captures/transfer_20261117_160450_1e7926_after/transfer_verification.json"
+      "verification_source": "transfer_verification.json",
+      "verification_sha256": "02581abdf21a13a437aba583c98b3ee463244b811cd6834bbf8c140b2ba42fa6"
     }
   ],
   "stage_transitions": [
